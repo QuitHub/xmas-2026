@@ -1,0 +1,10 @@
+Part,Player view,Lead,Connection,GPIO
+Switch 1,Top left,Either spade,QT Py A0,18
+Switch 2,Top middle,Either spade,QT Py A1,17
+Switch 3,Top right,Either spade,QT Py SDA,7
+Switch 4,Bottom left,Either spade,QT Py A2,9
+Switch 5,Bottom middle,Either spade,QT Py A3,8
+Switch 6,Bottom right,Either spade,QT Py SCL,6
+Piezo,Base,Either leg,QT Py SCK,36
+Shared return,Base,6 switch returns and piezo,QT Py edge GND,
+Servo,Lid,Signal,QT Py MOSI,35

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<title>Christmas Whack-a-Mole · December 2026</title>
+<style>
+:root{--ink:#113d34;--paper:#faf6ec;--line:#cdcbbb;--red:#bc402a;--muted:#59695e;--gold:#ffce65}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:var(--red)}
+button{color:inherit;font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #2988c9;outline-offset:4px}
+[hidden]{display:none!important}
+main,header,footer{max-width:1216px;width:91%;margin:auto}
+header,footer,.toolbar,.status,.brand,.keys,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--line);padding:24px 0 19px;font-weight:650;font-size:14px}
+.mono,.brand,.toolbar,.status,.meta{font:600 12px/1.45 ui-monospace,"Courier New",monospace;letter-spacing:.08em;text-transform:uppercase}
+.brand svg{width:39px;height:36px}
+header a{text-decoration:none}
+header a span{font-size:18px;padding-left:3px;color:var(--red)}
+.hero{display:grid;grid-template-columns: .94fr 1.06fr;gap:clamp(28px,4.2vw,70px);align-items:center;margin:clamp(32px,4.2vw,64px) 0}
+h1,h2,h3{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:normal}
+h1{font-size:clamp(50px,5.98vw,80px);line-height:1.03;letter-spacing:-.065em}
+h1 em{display:block;color:var(--red);font-weight:normal;letter-spacing:-.058em}
+.deck{display:flex;flex-wrap:wrap;gap:6px 12px;margin:24px 0 0;color:var(--muted);font-weight:500}
+.deck span+span:before{content:'•';font-size:13px;color:var(--red);margin-right:12px}
+.kicker{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.kicker:before{content:'';width:38px;height:2px;background:var(--red)}
+h2{font-size:clamp(27px,3.3vw,43px);letter-spacing:-.046em;line-height:1.18}
+.panel{border-top:1px solid var(--line);margin-top:38px;padding-top:24px}
+.panel p{font-size:15px;margin:9px 0 21px;max-width:45ch;color:var(--muted)}
+.keypad{display:grid;grid-template-columns:repeat(3,35px);gap:8px 12px;align-items:center;padding:11px 17px 14px;background:#f1ecde;border:1px solid #d4d0c1;box-shadow:0 3px #d4d0c1;border-radius:8px;justify-items:center}
+.keypad span{display:grid;place-items:center;width:29px;height:29px;border:1px solid #b6b4a7;border-radius:50%;color:#6a6d61;background:#fffcf2;box-shadow:0 2px #beb7a5;font:600 14px ui-monospace,monospace}
+.keypad .on{color:#fff;border-color:#983623;background:var(--red);box-shadow:0 2px #88311c}
+.keypad .special{width:34px;height:34px;border:3px double #c6c2b4}
+.keys{justify-content:flex-start;gap:24px}
+#combination{font-size:19px;font-weight:650;margin:4px 0 2px;line-height:1.24}
+#alternate{font-size:13px;color:var(--muted);min-height:1.4em}
+figure{margin:0;border-radius:20px;background:#103c33;color:var(--paper);padding:clamp(16px,2.1vw,29px);border:1px solid #173b31;box-shadow:0 4px 0 #092e26}
+.toolbar{position:relative;z-index:2}
+.toolbar .mono{color:#c8ddca;font-size:11px}
+.tabs{display:flex;gap:2px;background:#082f27;border-radius:35px;padding:4px}
+.tabs button,.status button{border:none;border-radius:24px;background:transparent;padding:9px 15px;font:600 14px/1.2 system-ui,sans-serif}
+.tabs button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.status{border-top:1px solid #467063;padding-top:17px;letter-spacing:.04em}
+.status button{background:transparent;color:var(--gold);border:1px solid #719081;padding:10px 16px}
+.status button:hover{border-color:var(--gold)}
+#current{color:var(--gold)}
+#angle{margin-top:3px;color:#d9e4d2;font-weight:400}
+.drawing{position:relative}
+.drawing svg{display:block;width:100%;overflow:visible}
+.hole{position:absolute;transform:translate(-50%,-50%);width:9.1%;aspect-ratio:1;display:grid;place-items:center;background:transparent;border:none;border-radius:50%;font-size:clamp(14px,1.35vw,18px);font-weight:650;color:#e5e8d8;padding:0}
+.hole[aria-pressed="true"]{color:transparent}
+.hole[aria-pressed="false"]{background:radial-gradient(circle closest-side,#082e27 54%,transparent 57%)}
+.front #fork>g{stroke:#082e27}
+
+.hole:focus-visible,.hole:hover{outline:2px solid var(--gold);outline-offset:0}
+#fork{transition:transform .43s cubic-bezier(.4,0,.15,1);transform-origin:134px 142px}
+#mechanism,#traces{transition:opacity .2s}
+.front #mechanism{clip-path:url(#mask)}
+.front #traces{opacity:0}
+.ring{fill:none;stroke:#86a99a;stroke-width:.55}
+.ring.now{stroke:var(--gold);stroke-width:1}
+#notes,.files{border-top:1px solid var(--line);padding:34px 0 40px}
+#copy{font:clamp(20px,2.05vw,25px)/1.57 Georgia,serif;max-width:64ch;overflow-wrap:anywhere}
+#copy h2,#copy h3{margin:1.4em 0 .65em}
+#copy h3{font-size:1.25em}
+#copy>:first-child{margin-top:0}
+#copy>:last-child{margin-bottom:0}
+.files{display:grid;grid-template-columns:1fr 2fr;gap:24px}
+.links{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+.links a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-weight:600;text-decoration:none}
+.links a:after{content:'→';font-weight:normal;color:var(--red)}
+footer{border-top:1px solid var(--line);padding:21px 0 35px;align-items:baseline;gap:25px;color:var(--muted);font-size:13px}
+footer strong{color:var(--ink)}
+footer a{white-space:nowrap}
+@media(max-width:900px){
+ .hero{grid-template-columns:1fr;gap:28px;margin:32px 0 44px}
+ main,header,footer{max-width:660px}
+ .intro{display:contents}
+ h1{font-size:clamp(44px,10vw,70px)}
+ .panel{grid-row:3;margin:4px 0 0;display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:18px}
+ .panel p{margin:6px 0 0}
+ .keys{gap:14px}
+ .files{grid-template-columns:1fr}
+ .deck{margin-top:17px}
+ .kicker{margin-bottom:14px}
+}
+@media(max-width:640px){
+ header{padding:16px 0 14px}
+ .brand{font-size:11px;gap:8px}
+ .brand svg{width:31px;height:30px}
+ .hero{gap:23px}
+ .panel{display:flex;flex-direction:column;align-items:stretch}
+ .keys{gap:22px}
+ .toolbar .mono,.status{font-size:10px}
+ .tabs button,.status button{font-size:13px;padding:10px 13px}
+ .deck{font-size:13px;gap:5px 8px}
+ .deck span+span:before{margin-right:8px;font-size:10px}
+ .hole{font-size:13px}
+ .links{grid-template-columns:1fr}
+ footer{flex-direction:column;gap:12px}
+ #combination{font-size:17px}
+ .files{gap:13px}
+}
+@media(max-width:385px){
+ .keypad{gap:6px;padding:9px}
+ .keys{gap:14px}
+ .deck{font-size:12px;gap:4px 6px}
+ .deck span+span:before{margin-right:6px}
+ .tabs button{padding-inline:10px}
+ .toolbar .mono{max-width:12ch}
+}
+@media(prefers-reduced-motion:reduce){#fork,#mechanism,#traces{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 40 38" aria-hidden="true"><path d="M6 7 22 32 34 7M22 32 18 12" fill="none" stroke="#153e36" stroke-width="5" stroke-linejoin="round"/><circle cx="6" cy="7" r="5.6" fill="#bd402b"/><circle cx="34" cy="7" r="5.6" fill="#d89b2d"/><circle cx="18" cy="12" r="5.6" fill="#438077"/><circle cx="22" cy="32" r="5.7" fill="#173e36"/><circle cx="22" cy="32" r="1.9" fill="#faf6ec"/></svg>December 2026</div>
+<a href="https://github.com/QuitHub/xmas-2026">View on GitHub <span><svg class="arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M2 12 12 2M2 2H12V12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></span></a>
+</header>
+<main>
+<section class="hero">
+ <div class="intro">
+  <div>
+   <div class="mono kicker">Two folding games</div>
+   <h1><em>Christmas</em>Whack-a-Mole</h1>
+   <div class="deck"><span>One servo</span><span>Three arms</span><span>Nine windows</span></div>
+  </div>
+  <div class="panel">
+   <div><h2>The mechanism</h2><p>Pick a numbered window to turn the fork. Switch to <strong>Front</strong> to see which face appears.</p></div>
+   <div class="keys">
+    <div class="keypad" aria-hidden="true"><span>1</span><span>2</span><span class="special">3</span><span>4</span><span>5</span><span class="special">6</span></div>
+    <div aria-live="polite"><div class="mono">Buttons on the box</div><div id="combination">1 + 2 + 4 + 5</div><div id="alternate">Either diagonal also works.</div></div>
+   </div>
+  </div>
+ </div>
+ <figure>
+  <div class="toolbar"><span class="mono">01 / Pivot drawing</span>
+   <div class="tabs" role="group" aria-label="Faceplate"><button type="button" id="inside" aria-pressed="true">Inside</button><button type="button" id="front" aria-pressed="false">Front</button></div>
+  </div>
+  <div class="drawing" id="drawing">
+  <svg viewBox="0 0 268 178" aria-hidden="true">
+   <defs>
+    <pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".32" fill="#87ad97" opacity=".4"/></pattern>
+    <clipPath id="mask"></clipPath>
+    <g id="face" stroke="none">
+     <circle r="8.65" fill="currentColor" stroke="#0c302a" stroke-width=".75"/>
+     <g fill="#0c342c"><ellipse rx=".86" ry="1.45" cx="-2.8" cy="-1.5"/><ellipse rx=".86" ry="1.45" cx="2.8" cy="-1.5"/></g>
+     <path d="M-3 1.6Q0 6 3 1.6" fill="none" stroke="#0c342c" stroke-width="1.05" stroke-linecap="round"/>
+    </g>
+    <g id="screw"><circle r="2.35" stroke="#a3bb9d" stroke-width=".45" fill="none"/><path d="M-1 1 1 -1" stroke="#a3bb9d" stroke-width=".6"/></g>
+   </defs>
+   <rect y="6" width="268" height="166" fill="url(#grid)"/>
+   <use href="#screw" x="7" y="15"/><use href="#screw" x="261" y="15"/><use href="#screw" x="7" y="163"/><use href="#screw" x="261" y="163"/>
+   <g id="traces">
+    <g fill="none" stroke="#8aad9c" stroke-width=".55" stroke-dasharray="2.2 2.2" opacity=".8">
+     <path d="M10 142A124 124 0 0 1 258 142M35 142A99 99 0 0 1 233 142M60 142A74 74 0 0 1 208 142"/>
+     <path d="M19 142H249M134 6V159"/>
+    </g>
+    <rect x="117" y="130" width="34" height="24" rx="3.2" stroke="#6a9482" stroke-width=".6" fill="#0b312b"/>
+    <use href="#screw" x="121.5" y="142"/><use href="#screw" x="146.5" y="142"/>
+    <g font-size="5.1" font-family="monospace" fill="#bcd6bd" text-anchor="middle">
+     <text x="134" y="164" letter-spacing="1">SERVO</text>
+     <text x="17" y="150">124</text><text x="41" y="150">99</text><text x="65" y="150">74</text><text x="85" y="150">mm</text>
+    </g>
+   </g>
+   <g id="backs" fill="#082e27"></g>
+   <g id="mechanism">
+    <g id="fork" style="transform:rotate(-17deg)">
+     <g stroke="#f6ebcb" stroke-width="7.9" stroke-linecap="round" fill="none" transform="translate(134 142)">
+      <g transform="rotate(-44)"><path d="M0 0V-124"/><use href="#face" y="-124" color="#ff7752"/></g>
+      <g transform="rotate(17)"><path d="M0 0V-99"/><use href="#face" y="-99" color="#ffcc60"/></g>
+      <g transform="rotate(32)"><path d="M0 0V-74"/><use href="#face" y="-74" color="#80dac3"/></g>
+     </g>
+     <circle cx="134" cy="142" r="8.6" fill="#e8b446" stroke="#173a31" stroke-width=".9"/>
+     <circle cx="134" cy="142" r="4.2" fill="#153e33"/>
+     <path d="M132 142H136M134 140V144" stroke="#fcebc4" stroke-width=".85"/>
+    </g>
+   </g>
+   <g id="edges"></g>
+  </svg>
+  </div>
+  <figcaption class="status">
+   <div aria-live="polite"><div id="current"></div><div id="angle"></div></div>
+   <button type="button" id="park">Park fork</button>
+  </figcaption>
+ </figure>
+</section>
+<section id="notes" hidden><div id="copy"></div></section>
+<section class="files">
+ <h2>Project files</h2>
+ <div class="links">
+  <a href="https://github.com/QuitHub/xmas-2026/tree/main/firmware/ChristmasWhackAMole">Firmware</a>
+  <a href="https://github.com/QuitHub/xmas-2026/blob/main/docs/patterns.pdf">Paper patterns</a>
+  <a href="https://github.com/QuitHub/xmas-2026/blob/main/docs/game-code.md">Button logic</a>
+  <a href="https://github.com/QuitHub/xmas-2026/blob/main/docs/pins.csv">Pin map</a>
+ </div>
+</section>
+</main>
+<footer><span><strong>AI assistance</strong> · Engineering, software, technical references and this interactive drawing.</span><a href="https://github.com/QuitHub/xmas-2026#readme">Project README <svg class="arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M2 12 12 2M2 2H12V12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></a></footer>
+<script>
+'use strict';
+const at = id => document.getElementById(id);
+// Nominal drawing dimensions from the paper pattern. No motor pulse values.
+const stops = [26,44,62,-47,-17,13,-62,-32,-2,35];
+const radii = [124,99,74], offsets = [-44,17,32];
+const chords = [[1],[1,2],[2],[1,4],[1,2,4,5],[2,5],[4],[4,5],[5],[]];
+const names = ['Top left','Top middle','Top right','Middle left','Centre','Middle right','Bottom left','Bottom middle','Bottom right','Blank'];
+const holes = [], rings = [];
+let selected = 4;
+function selectWindow(i) {
+  selected = i;
+  at('fork').style.transform = 'rotate('+stops[i]+'deg)';
+  holes.forEach((b,j) => {
+    b.setAttribute('aria-pressed', String(i===j));
+    rings[j].classList.toggle('now',i===j);
+  });
+  document.querySelectorAll('.keypad span').forEach((button,j)=>{
+    button.classList.toggle('on',chords[i].includes(j+1));
+  });
+  at('current').textContent = i===9 ? 'Blank · all hidden' : '0'+(i+1)+' / '+names[i];
+  at('angle').textContent = 'Drawing angle '+(stops[i]>0?'+':'')+stops[i]+'°';
+  at('combination').textContent = i===9 ? 'Parked' : chords[i].join(' + ');
+  at('alternate').textContent = i===4 ? 'Either diagonal also works.' :
+    i===9 ? 'Between targets' : chords[i].length===2 ? 'Press together' : 'Single press';
+  at('park').textContent = i===9 ? 'Centre' : 'Park fork';
+}
+for(let i=0;i<9;i++) {
+  const row = Math.floor(i/3);
+  const theta = (stops[i]+offsets[row])*Math.PI/180;
+  const x = 134+radii[row]*Math.sin(theta), y = 142-radii[row]*Math.cos(theta);
+  for(const id of ['backs','edges','mask']){
+    const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('cx',x);
+    circle.setAttribute('cy',y);
+    circle.setAttribute('r',id==='edges'?10.5:9.6);
+    if(id==='edges'){circle.classList.add('ring'); rings.push(circle)}
+    at(id).append(circle);
+  }
+  const b = document.createElement('button');
+  b.className='hole';
+  b.style.left=(x/268*100)+'%';
+  b.style.top=(y/178*100)+'%';
+  b.textContent=i+1;
+  b.setAttribute('aria-label','Window '+(i+1)+', '+names[i]);
+  b.onclick=()=>selectWindow(i);
+  holes.push(b);
+  at('drawing').append(b);
+}
+function setFront(showFront){
+  at('drawing').classList.toggle('front',showFront);
+  at('inside').setAttribute('aria-pressed',String(!showFront));
+  at('front').setAttribute('aria-pressed',String(showFront));
+}
+at('inside').onclick=()=>setFront(false);
+at('front').onclick=()=>setFront(true);
+at('park').onclick=()=>selectWindow(selected===9?4:9);
+selectWindow(4);
+
+// Only render the author's section. Treat every line as text, including raw HTML.
+function showStory(markdown){
+  const story=markdown.match(/<!-- story:start -->([\s\S]*?)<!-- story:end -->/);
+  if(!story || !story[1].trim())return;
+  const copy=at('copy');
+  let paragraph, list;
+  for(const raw of story[1].split(/\r?\n/)){
+    const line=raw.trim();
+    if(!line){paragraph=list=null;continue}
+    const title=line.match(/^(##|###)\s+(.+)/);
+    if(title){
+      const h=document.createElement('h'+title[1].length);
+      h.textContent=title[2];copy.append(h);paragraph=list=null;
+    }else if(line.startsWith('- ')){
+      if(!list){list=document.createElement('ul');copy.append(list)}
+      const item=document.createElement('li');item.textContent=line.slice(2);
+      list.append(item);paragraph=null;
+    }else{
+      if(!paragraph){paragraph=document.createElement('p');copy.append(paragraph)}
+      paragraph.append((paragraph.textContent?' ':'')+line);list=null;
+    }
+  }
+  at('notes').hidden=!copy.childElementCount;
+}
+if(location.protocol==='http:' || location.protocol==='https:'){
+  fetch('./README.md',{credentials:'omit',redirect:'error',cache:'no-cache'})
+    .then(response=>response.ok?response.text():'').then(showStory).catch(()=>{});
+}
+</script>
+</body>
+</html>

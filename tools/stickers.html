@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chest stickers</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px 16px;max-width:760px;font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:#12302f;background:#fff}
+h1{font:bold 32px/1.1 Fraunces,Georgia,serif;margin:0 0 8px}
+textarea{width:100%;height:112px;font:15px/1.5 ui-monospace,monospace;padding:10px;border:1px solid #6b8a84;border-radius:8px}
+button{font:bold 16px/1 inherit;font-family:inherit;min-height:46px;padding:0 20px;border:0;border-radius:8px;background:#0b6b57;color:#fff;cursor:pointer}
+#error{color:#a3341c;font-weight:bold}
+#out{display:flex;flex-wrap:wrap;gap:12mm;margin-top:24px}
+figure{margin:0;width:62mm;padding:5mm;border:.3mm dashed #789;text-align:center;break-inside:avoid;color:#000}
+figure svg{display:block;width:44mm;height:44mm;margin:auto}
+figcaption{font-size:10.5pt;line-height:1.35;margin-top:2mm}
+figcaption b{display:block;font-size:12pt}
+code{font:9pt/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+@media print{.screen{display:none}body{padding:10mm;max-width:none}#out{margin:0}}
+</style></head><body>
+<div class="screen">
+<h1>Chest stickers</h1>
+<p>Connect each board to the laptop, open Serial Monitor at 115200 and send <b>w</b>. Paste the line it prints, one per chest. Use a local, offline copy. Keep the resulting label private.</p>
+<textarea id="lines" spellcheck="false" autocomplete="off" aria-label="Wi-Fi lines" placeholder="Paste the private serial output here"></textarea>
+<p id="error" role="alert"></p>
+<button id="print">Print</button>
+<p>Print at 100%, scan to check, then stick each one under its own chest. The sticker is the password, so don’t post photos of it.</p>
+</div>
+<div id="out"></div>
+<script>
+'use strict';
+// A QR code, version 4 at medium error correction. Holds up to 62 bytes.
+// Two blocks of 32 data and 18 correction bytes on a 33 x 33 grid.
+function qr(text){
+ const N=33,bytes=[...new TextEncoder().encode(text)];
+ if(bytes.length>62)throw Error('That name and password are too long.');
+ const bits=[];const put=(v,n)=>{while(n--)bits.push(v>>n&1)};
+ put(4,4);put(bytes.length,8);bytes.forEach(b=>put(b,8));put(0,Math.min(4,512-bits.length));
+ while(bits.length%8)bits.push(0);
+ const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));
+ for(let pad=236;data.length<64;pad^=236^17)data.push(pad);
+ const exp=[],log=[];for(let i=0,x=1;i<255;i++){exp[i]=x;log[x]=i;x<<=1;if(x>255)x^=285}
+ const mul=(a,b)=>a&&b?exp[(log[a]+log[b])%255]:0;
+ let gen=[1];for(let i=0;i<18;i++){const g=[...gen,0];gen.forEach((c,j)=>g[j+1]^=mul(c,exp[i]));gen=g}
+ const check=block=>{const r=[...block,...Array(18).fill(0)];for(let i=0;i<32;i++){const c=r[i];gen.forEach((g,j)=>r[i+j]^=mul(g,c))}return r.slice(32)};
+ const blocks=[data.slice(0,32),data.slice(32)],ecc=blocks.map(check),all=[];
+ for(let i=0;i<32;i++)blocks.forEach(b=>all.push(b[i]));
+ for(let i=0;i<18;i++)ecc.forEach(b=>all.push(b[i]));
+ const m=Array.from({length:N},()=>Array(N).fill(null)),set=(r,c,v)=>{if(r>=0&&c>=0&&r<N&&c<N)m[r][c]=v?1:0};
+ for(const [r,c] of [[0,0],[0,N-7],[N-7,0]])for(let y=-1;y<8;y++)for(let x=-1;x<8;x++){
+  const d=Math.max(Math.abs(y-3),Math.abs(x-3));set(r+y,c+x,d<2||d===3)}
+ for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)set(26+y,26+x,Math.max(Math.abs(y),Math.abs(x))!==1);
+ for(let i=8;i<N-8;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+ const format=mask=>{
+  let d=mask,rem=d<<10;for(let i=14;i>9;i--)if(rem>>i&1)rem^=0x537<<(i-10);
+  const f=(d<<10|rem)^0x5412,b=i=>f>>i&1;
+  for(let i=0;i<6;i++)set(i,8,b(i));set(7,8,b(6));set(8,8,b(7));set(8,7,b(8));
+  for(let i=9;i<15;i++)set(8,14-i,b(i));
+  for(let i=0;i<8;i++)set(8,N-1-i,b(i));for(let i=8;i<15;i++)set(N-15+i,8,b(i));
+  set(N-8,8,1)
+ };
+ format(0);
+ const free=m.map(r=>r.map(v=>v===null));
+ let k=0,up=true;
+ for(let c=N-1;c>0;c-=2){if(c===6)c--;for(let i=0;i<N;i++){const r=up?N-1-i:i;for(const x of [c,c-1])if(free[r][x]){m[r][x]=k<800?all[k>>3]>>(7-k%8)&1:0;k++}}up=!up}
+ const rules=[(r,c)=>(r+c)%2,(r,c)=>r%2,(r,c)=>c%3,(r,c)=>(r+c)%3,(r,c)=>((r>>1)+Math.floor(c/3))%2,(r,c)=>r*c%2+r*c%3,(r,c)=>(r*c%2+r*c%3)%2,(r,c)=>((r+c)%2+r*c%3)%2];
+ const flip=n=>m.forEach((row,r)=>row.forEach((_,c)=>{if(free[r][c]&&!rules[n](r,c))row[c]^=1}));
+ // Fewest long runs and solid squares scans best.
+ const cost=()=>{let s=0;for(let a=0;a<N;a++)for(const at of [i=>m[a][i],i=>m[i][a]]){let run=1;for(let i=1;i<=N;i++){if(i<N&&at(i)===at(i-1))run++;else{if(run>4)s+=run-2;run=1}}
+   let line='';for(let i=0;i<N;i++)line+=at(i);for(const p of ['10111010000','00001011101'])for(let i=line.indexOf(p);i>=0;i=line.indexOf(p,i+1))s+=40}
+  for(let r=1;r<N;r++)for(let c=1;c<N;c++)if(m[r][c]===m[r-1][c]&&m[r][c]===m[r][c-1]&&m[r][c]===m[r-1][c-1])s+=3;
+  return s+10*Math.floor(Math.abs(m.flat().reduce((a,b)=>a+b)/N/N*100-50)/5)};
+ let best=0,low=Infinity;
+ for(let n=0;n<8;n++){format(n);flip(n);const s=cost();if(s<low){low=s;best=n}flip(n)}
+ format(best);flip(best);return m
+}
+function parse(text){
+ const found=[];
+ for(const line of text.split('\n')){
+  const hit=line.match(/(XmasBox-[0-9A-F]{6})\s+(?:Password:)?\s*([A-Z2-9]{16})(?![A-Z2-9])/);
+  if(hit&&!found.some(f=>f.name===hit[1]))found.push({name:hit[1],password:hit[2]})
+ }
+ return found
+}
+const wifi=c=>'WIFI:T:WPA;S:'+c.name+';P:'+c.password+';;';
+function draw(m){
+ let path='';m.forEach((row,r)=>row.forEach((v,c)=>{if(v)path+='M'+(c+4)+' '+(r+4)+'h1v1h-1z'}));
+ return '<svg viewBox="0 0 41 41" shape-rendering="crispEdges" role="img" aria-label="Wi-Fi code"><path fill="#fff" d="M0 0h41v41H0z"/><path d="'+path+'"/></svg>'
+}
+const $=id=>document.getElementById(id);
+function show(){
+ const text=$('lines').value,chests=parse(text);
+ $('error').textContent=text.trim()&&!chests.length?'No chest found in that. Copy the whole line, starting with Box Wi-Fi.':'';
+ // Names and passwords have passed a strict pattern, so are safe in markup.
+ $('out').innerHTML=chests.map(c=>'<figure>'+draw(qr(wifi(c)))+'<figcaption><b>Scan to join this chest</b>Lock it first. Hold both right buttons for two seconds.<br><code>'+c.name+'<br>'+c.password+'<br>http://192.168.4.1/</code></figcaption></figure>').join('')
+}
+$('lines').oninput=show;
+$('print').onclick=()=>window.print();
+</script></body></html>
